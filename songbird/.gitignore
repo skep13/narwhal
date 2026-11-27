@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+kali/agent/kali_agent.py
+kali/webui/kali_tool.py
