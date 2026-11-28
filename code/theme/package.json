@@ -1,7 +1,7 @@
 {
-  "name": "dsh-forge-theme",
-  "version": "0.1.0",
-  "description": "Forge look for DeepSeek Harness: ember-on-charcoal palette, Forge wordmark, Avenir/SF Mono type",
+  "name": "dsh-narwhal-theme",
+  "version": "0.2.0",
+  "description": "Narwhal look for the coding agent (DeepSeek Harness): Narwhal's dark palette and logo, and a way back to the chat",
   "private": true,
   "type": "module",
   "main": "lib/index.js",

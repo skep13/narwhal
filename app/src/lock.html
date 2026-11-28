@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Narwhal</title>
+<style>
+:root { --bg: #17181c; --panel: #1e2025; --line: #2c3038; --text: #e6e8ec; --dim: #a3a9b4; --faint: #6f7682;
+  --accent: #3ed2d3; --warn: #fb923c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none; }
+.wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 32px 6vh; }
+.mark { color: var(--accent); filter: drop-shadow(0 12px 32px rgba(62, 210, 211, .25)); margin-bottom: 26px; }
+.work .mark { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .72; transform: translateY(-3px); } }
+h1 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; }
+.status { color: var(--dim); font-size: 14px; min-height: 22px; text-align: center; max-width: 460px; }
+.steps { display: flex; gap: 10px; margin-top: 28px; }
+.step { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--faint); padding: 7px 13px;
+  border: 1px solid var(--line); border-radius: 999px; }
+.step .d { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.step.done { color: var(--dim); } .step.done .d { background: var(--accent); }
+.step.now { color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.step.now .d { background: var(--accent); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.err { display: none; margin-top: 8px; max-width: 480px; text-align: center; }
+.error .err { display: block; }
+.error .status, .error .steps { display: none; }
+.err h2 { font-size: 15px; font-weight: 600; color: var(--warn); margin: 0 0 6px; }
+.err p { margin: 0 0 20px; color: var(--dim); font-size: 14px; }
+button { font: inherit; font-size: 14px; font-weight: 600; color: #0c1415; background: var(--accent); border: 0;
+  border-radius: 12px; height: 38px; padding: 0 22px; cursor: pointer; }
+button:hover { filter: brightness(1.06); }
+button.ghost { display: none; background: none; color: var(--dim); font-weight: 500; margin-left: 6px; }
+button.ghost:hover { color: var(--text); }
+/* the coding agent starting up: no unlock steps, and a way back */
+.code .steps { display: none; }
+.code button.ghost { display: inline-block; }
+.code.work .status::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 10px; vertical-align: -1px;
+  border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body class="{{MODE}} {{KIND}}">
+<div class="wrap">
+  <svg class="mark" width="220" height="110">{{MARK}}<use href="#mark-wide"/></svg>
+  <h1>{{TITLE}}</h1>
+  <div class="status" id="status">{{STATUS}}</div>
+  <div class="steps" id="steps">
+    <div class="step" data-step="key"><span class="d"></span>YubiKey</div>
+    <div class="step" data-step="tap"><span class="d"></span>Tap</div>
+    <div class="step" data-step="lab3"><span class="d"></span>lab3</div>
+  </div>
+  <div class="err">
+    <h2>{{ERR_TITLE}}</h2>
+    <p>{{ERR_DETAIL}}</p>
+    <button onclick="window.ipc.postMessage('{{ACTION}}')">{{BUTTON}}</button>
+    <button class="ghost" onclick="window.ipc.postMessage('chat')">Back to the chat</button>
+  </div>
+</div>
+<script>
+const order = ["key", "tap", "lab3"];
+window.setStep = (id, text) => {
+  document.body.classList.replace("error", "work");
+  const at = order.indexOf(id);
+  document.querySelectorAll(".step").forEach((el) => {
+    const i = order.indexOf(el.dataset.step);
+    el.className = "step" + (i < at ? " done" : i === at ? " now" : "");
+  });
+  if (text != null) document.getElementById("status").textContent = text;
+};
+if (document.body.classList.contains("work") && !document.body.classList.contains("code")) window.setStep("{{STEP}}");
+addEventListener("keydown", (e) => { if (e.key === "Enter" && document.body.classList.contains("error")) window.ipc.postMessage("{{ACTION}}");
+  if (e.key === "Escape" && document.body.classList.contains("code")) window.ipc.postMessage("chat"); });
+</script>
+</body>
+</html>

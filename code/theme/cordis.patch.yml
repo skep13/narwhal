@@ -1,0 +1,7 @@
+# Narwhal theme: our plugin fills the sidebar brand slots, so the official
+# DeepSeek brand plugin is switched off.
+- insert:
+    - id: narwhal-theme
+      name: 'dsh-narwhal-theme'
+- id: ui-brand-official
+  disabled: true

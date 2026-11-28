@@ -1,0 +1,18 @@
+[package]
+name = "narwhal-app"
+version = "0.1.0"
+edition = "2024"
+description = "Narwhal.app: native macOS window for Narwhal (security + coding chat on lab3, and the coding agent), locked by YubiKey"
+license = "MIT"
+
+[dependencies]
+libc = "0.2"
+muda = "0.21"
+serde_json = "1"
+tao = "0.37"
+ureq = "2"
+wry = "0.57"
+
+[profile.release]
+opt-level = 2
+strip = true

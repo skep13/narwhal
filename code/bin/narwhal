@@ -1,0 +1,35 @@
+#!/bin/zsh
+# narwhal — Narwhal's coding agent (DeepSeek Harness on this Mac) driving
+# KAT-Coder on lab3. Run it from the project folder you want to work in.
+# The Narwhal app has the same agent under View → Code (⌘2).
+#
+#   narwhal              open the coding agent's web UI for the current folder
+#   narwhal run "task"   do one task headless and print the answer
+#   narwhal status       check that lab3 and the coding model are reachable
+set -e
+
+CODE="$HOME/.narwhal/code"
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
+export DSH_HOME="$CODE/home"
+export DSH_TELEMETRY_MODE=DISABLED
+export NARWHAL_LAB3_KEY="$(cat "$CODE/lab3.key")"
+DSH="$CODE/app/node_modules/.bin/dsh"
+API="http://192.168.1.15:8080/v1"
+# llama-swap's id for KAT-Coder on lab3.
+MODEL=forge
+
+case "$1" in
+  status)
+    if curl -s -m 5 -o /dev/null -H "Authorization: Bearer $NARWHAL_LAB3_KEY" "$API/models"; then
+      echo "lab3 reachable at $API"
+      curl -s -m 5 -H "Authorization: Bearer $NARWHAL_LAB3_KEY" "$API/models" \
+        | grep -q "\"id\":\"$MODEL\"" && echo "coding model: available" || echo "coding model: NOT configured on lab3"
+    else
+      echo "lab3 not reachable at $API (is this Mac on the home network?)"; exit 1
+    fi ;;
+  run)
+    shift
+    exec "$DSH" --profile headless "$@" ;;
+  *)
+    exec "$DSH" web "$@" ;;
+esac

@@ -1,0 +1,4 @@
+# Built by theme/build.py from client.template.js; GitHub collapses these in
+# diffs and leaves them out of language stats.
+theme/lib/client.js   linguist-generated=true
+theme/lib/tokens.json linguist-generated=true
